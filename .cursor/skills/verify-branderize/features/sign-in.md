@@ -1,6 +1,6 @@
 # Sign in with email
 
-Sign in asks for an email, then a one-time code, and drops the user into onboarding or their first brand. Locally the runner does not send email; any non-empty code of up to six characters works.
+Sign in asks for an email, then a one-time code, and drops the user into onboarding or Today for their first brand. Locally the runner does not send email; any non-empty code of up to six characters works.
 
 ## Sub-features
 
@@ -27,9 +27,9 @@ Preconditions:
 - **Enter email.** Fill `Email` with `verify-<runId>@example.test`. Run `page.getByRole('textbox', { name: 'Email' }).fill('verify-<runId>@example.test')`.
 - **Request code.** Choose `Email me a code`. Run `page.getByRole('button', { name: 'Email me a code' }).click()`. A status says `Local development for verify-<runId>@example.test: enter any code.` The `Sign-in code` textbox is focused. Help text says `The local runner does not send email.`
 - **Wrong empty code.** Submit without a code. The native required check blocks send, or an alert `That code didn’t work. Check it and try again.` appears after a failed verify.
-- **Verify.** Fill `Sign-in code` with `123456` and choose `Sign in`. Run `page.getByRole('textbox', { name: 'Sign-in code' }).fill('123456')` and `page.getByRole('button', { name: 'Sign in' }).click()`. The location leaves `/sign-in` for `/onboarding` or `/brands/<id>/intent`.
+- **Verify.** Fill `Sign-in code` with `123456` and choose `Sign in`. Run `page.getByRole('textbox', { name: 'Sign-in code' }).fill('123456')` and `page.getByRole('button', { name: 'Sign in' }).click()`. The location leaves `/sign-in` for `/onboarding` or `/brands/<id>/today`.
 - **Different email.** Before verify, `Use a different email` returns the `Email` field.
-- **Proof.** Capture the awaiting-code state before submit, then the post-login heading. The first artifact must show the local-development status for the exact email. The second must not still be the sign-in form.
+- **Proof.** Capture the awaiting-code state before submit, then the post-login heading. The first artifact must show the local-development status for the exact email. The second must not still be the sign-in form. No-brand users land on `Start with the brand.` Brand users land on `What needs attention.`
 
 ## Gotchas
 
@@ -37,4 +37,4 @@ Preconditions:
 - A session already in the browser redirects away from `/sign-in`. Use a fresh context, or choose `Sign out`.
 - `createAuthenticatedBrowser` in `tests/e2e/support/auth.ts` is not this feature. Cookie injection is not a user path.
 - The code field allows at most six characters. A longer value is truncated.
-- Doctor `app.drive: refuse` means someone else's console is on 3001. Stop. Do not sign in there.
+- Doctor `app.drive: refuse` means someone else's console is on the Portless app origin. Stop. Do not sign in there.

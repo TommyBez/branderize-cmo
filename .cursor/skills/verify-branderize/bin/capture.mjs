@@ -4,9 +4,11 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { chromium } from '@playwright/test'
 
+import { waitForWorkspace } from '../lib/workspace.mjs'
+
 const usage = () => {
   process.stderr.write(
-    'Usage: node bin/capture.mjs --url <url> --out <dir> [--expect-heading <text>]... [--click-role <role> --click-name <name>]\n'
+    'Usage: node bin/capture.mjs --url <url> --out <dir> [--expect-heading <text>]... [--expect-text <text>] [--click-role <role> --click-name <name>]\n'
   )
   process.exit(1)
 }
@@ -16,6 +18,7 @@ const options = {
   clickName: undefined,
   clickRole: 'link',
   expectHeadings: [],
+  expectText: undefined,
   out: undefined,
   url: undefined,
 }
@@ -33,6 +36,8 @@ for (let index = 0; index < args.length; index += 1) {
     options.out = value
   } else if (flag === '--expect-heading') {
     options.expectHeadings.push(value)
+  } else if (flag === '--expect-text') {
+    options.expectText = value
   } else if (flag === '--click-role') {
     options.clickRole = value
   } else if (flag === '--click-name') {
@@ -59,6 +64,7 @@ const page = await context.newPage()
 
 try {
   await page.goto(options.url, { waitUntil: 'domcontentloaded' })
+  await waitForWorkspace(page)
 
   await Promise.all(
     options.expectHeadings.map((heading) =>
@@ -69,6 +75,11 @@ try {
   if (options.clickName !== undefined) {
     await page.getByRole(options.clickRole, { name: options.clickName }).click()
     await page.waitForLoadState('domcontentloaded')
+    await waitForWorkspace(page)
+  }
+
+  if (options.expectText !== undefined) {
+    await page.getByText(options.expectText).first().waitFor()
   }
 
   const title = await page.title()
@@ -86,6 +97,7 @@ try {
       `- url: ${page.url()}`,
       `- title: ${title}`,
       `- expect-heading: ${options.expectHeadings.join(' | ') || '(none)'}`,
+      `- expect-text: ${options.expectText ?? '(none)'}`,
       options.clickName === undefined
         ? '- click: (none)'
         : `- click: ${options.clickRole} "${options.clickName}"`,

@@ -40,7 +40,10 @@ export const AGENT_PORTS = Object.freeze([
 export const LANDING_HEADING = 'The AI CMO you can trust.'
 export const SIGN_IN_HEADING = 'You can still see why something was made.'
 export const ONBOARDING_HEADING = 'Start with the brand.'
+export const TODAY_HEADING = 'What needs attention.'
 export const INTENT_HEADING = 'The result before the work.'
+export const CONTEXT_HEADING = 'Sources, then proof.'
+export const REAL_IMPORT_WEBSITE = 'https://skillsboard.sh'
 
 export const ensureEvidenceRoot = () => {
   mkdirSync(EVIDENCE_ROOT, { recursive: true })
